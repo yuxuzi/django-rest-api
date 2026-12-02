@@ -1,0 +1,7 @@
+contract = 1
+id = "django-rest-api"
+name = "Django REST API"
+description = "A versioned Django REST Framework API with a custom user model, token authentication, one resource with serializer, viewset, router, and permissions, OpenAPI via drf-spectacular, and APIClient tests."
+version = "1.0.0"
+categories = ["web"]
+keywords = ["django", "drf", "rest", "api", "openapi", "drf-spectacular", "token-auth", "pytest-django"]

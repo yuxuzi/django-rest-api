@@ -1,0 +1,53 @@
+# AGENTS.md
+
+Guidance for coding agents working in `{{ project_name }}`. `CLAUDE.md` imports this file.
+
+## Project
+
+{{ description.rstrip('.') }}. A Django 5.2+ and Django REST Framework API (`{{ package_name }}`) on
+Python {{ python_version }}+, with a custom user model, token authentication, and one versioned resource
+(`notes`, under `/api/v1/`). `uv` is the only required tool: never use pip, virtualenv activation, or make.
+
+## Commands
+
+- Install or refresh the environment: `uv sync`
+- Run the dev server: `uv run python manage.py runserver`
+- Apply migrations: `uv run python manage.py migrate`
+- Create migrations after a model change: `uv run python manage.py makemigrations`
+- Framework checks: `uv run python manage.py check` and `uv run python manage.py makemigrations --check --dry-run`
+- Test: `uv run pytest`
+- Lint: `uv run ruff check .`
+- Format: `uv run ruff format .` (check only: `uv run ruff format --check .`)
+- Type-check: `uv run mypy {{ package_name }} tests`
+- One-off tools without installing them: `uvx <tool>`
+
+## Layout and layering
+
+- `{{ package_name }}/config/`: settings (`settings/base.py`, `local.py`, `production.py`, `test.py`), the URL conf, and the WSGI and ASGI entry points. The OpenAPI schema is at `/api/schema/` and its docs at `/api/docs/`.
+- `{{ package_name }}/users/`: the custom `User` model. Never switch the user model after the first migration.
+- `{{ package_name }}/api/v1/`: the version 1 URL conf: the token endpoint and the router.
+- `{{ package_name }}/notes/`: the example resource: model, serializer, permissions, viewset, admin.
+- `tests/`: pytest-django tests, using `APIClient` in process and in-memory SQLite.
+
+## Conventions
+
+- Read configuration only in `config/settings/`, from environment variables; never hard-code a secret.
+- Each resource gets a serializer, a viewset, and permissions; register it with the router in `api/v1/urls.py`.
+- Add a new API version as a new package under `api/`; do not change a published version's behaviour.
+- Every endpoint requires a token by default. Opening one up means an explicit `permission_classes` entry and a test.
+- Type-annotate everything; mypy runs in strict mode with the django-stubs and djangorestframework-stubs plugins and must stay clean. Ruff owns formatting and import order.
+- Add dependencies with `uv add` or `uv add --dev`; never edit `uv.lock` by hand.
+- Commit the migrations that `makemigrations` writes. The lifecycle fails when models and migrations disagree.
+
+## Testing
+
+- Tests run offline, on in-memory SQLite, and must not touch the network, a database server, or real credentials.
+- Test endpoints through `APIClient`; cover authentication, ownership, and pagination when you change a viewset.
+- Before reporting work as done, run the test, lint, format, and type-check commands and report the real results.
+
+## Safety
+
+- Never read, print, or commit `.env` files, secrets, or tokens.
+- Production refuses a missing `DJANGO_SECRET_KEY` and wildcard hosts; keep `DJANGO_ALLOWED_HOSTS` explicit.
+- Tokens never expire here; add expiry and throttling before exposing the API beyond a trusted network.
+- Do not weaken the production security settings without saying why.

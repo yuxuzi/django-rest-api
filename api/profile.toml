@@ -1,0 +1,14 @@
+contract = 1
+id = "api"
+name = "Django REST API"
+description = "A versioned Django REST Framework API: custom user model, token auth, one resource with serializer, viewset, router, and permissions, paginated lists, OpenAPI schema, and APIClient tests."
+version = "1"
+kind = "service"
+status = "stable"
+supported_python = ["3.11", "3.12", "3.13", "3.14", "3.15"]
+questions = ["description", "author", "email", "python_version", "license"]
+lifecycle_commands = ["uv sync", "uv run ruff check .", "uv run ruff format --check .", "uv run mypy {package} tests", "uv run pytest", "uv run python manage.py check", "uv run python manage.py makemigrations --check --dry-run"]
+security_posture = "No secret is needed to run the local settings, and the checks contact no service: they use SQLite and in-memory tests. Every endpoint requires a token by default, and production settings refuse a missing DJANGO_SECRET_KEY and wildcard hosts. Tokens never expire and nothing rate-limits login: add expiry and throttling before exposing the API. The checks do not test a deployment, a PostgreSQL server, TLS, or a real identity provider."
+
+[dependency_groups]
+dev = ["django-stubs>=5.2", "djangorestframework-stubs>=3.16", "mypy>=1.11", "pytest>=8.0", "pytest-django>=4.9", "ruff>=0.6"]

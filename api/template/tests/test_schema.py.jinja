@@ -1,0 +1,12 @@
+from django.urls import reverse
+from rest_framework.test import APIClient
+
+
+def test_openapi_schema_describes_the_notes_resource() -> None:
+    response = APIClient().get(reverse("schema"), {"format": "json"})
+    assert response.status_code == 200
+    assert "/api/v1/notes/" in response.json()["paths"]
+
+
+def test_docs_page_is_served() -> None:
+    assert APIClient().get(reverse("docs")).status_code == 200

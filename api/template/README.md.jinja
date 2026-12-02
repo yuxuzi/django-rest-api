@@ -1,0 +1,63 @@
+# {{ project_name }}
+
+{{ description }}
+
+A Django 5.2+ and Django REST Framework API on Python {{ python_version }}+. Every endpoint requires a
+token by default. The OpenAPI schema comes from drf-spectacular. Settings are split into `base`,
+`local`, `production`, and `test`, and read from environment variables; SQLite is the default database,
+and `DATABASE_URL` selects PostgreSQL.
+
+## What you get
+
+```text
+{{ project_name }}/
+  manage.py                # Django command-line entry point
+  pyproject.toml           # uv_build, ruff, strict mypy with the Django plugins, pytest-django
+  .env.example             # the variables the settings read
+  {{ package_name }}/
+    config/                # settings/, urls.py, wsgi.py, asgi.py
+    users/                 # custom User model and admin
+    api/v1/                # token endpoint and router for version 1
+    notes/                 # example resource: model, serializer, permissions, viewset, admin
+  tests/                   # settings, users, API (APIClient), schema
+```
+
+## Run it
+
+```bash
+uv sync
+cp .env.example .env         # then edit the values; never commit .env
+uv run --env-file .env python manage.py migrate
+uv run --env-file .env python manage.py createsuperuser
+uv run --env-file .env python manage.py runserver
+```
+
+Get a token, then call the API with it:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/auth/token/ -d "username=ada&password=..."
+curl -H "Authorization: Token <token>" http://127.0.0.1:8000/api/v1/notes/
+```
+
+The schema is at `/api/schema/` and the interactive docs at `/api/docs/`. The API answers JSON only.
+
+## Production
+
+```bash
+export DJANGO_SETTINGS_MODULE={{ package_name }}.config.settings.production
+export DJANGO_SECRET_KEY=...            # required; the process refuses to start without it
+export DJANGO_ALLOWED_HOSTS=api.example.com  # required; wildcards are refused
+export DATABASE_URL=postgres://...      # optional; SQLite if unset
+```
+
+Set `DJANGO_BEHIND_TLS_PROXY=1` only behind a proxy that sets `X-Forwarded-Proto`. Serve the
+application with a WSGI or ASGI server of your choice; this template does not include one.
+
+## Checks
+
+The lifecycle runs, in order: `uv sync`, `uv run ruff check .`, `uv run ruff format --check .`,
+`uv run mypy {{ package_name }} tests`, `uv run pytest`, `uv run python manage.py check`, and
+`uv run python manage.py makemigrations --check --dry-run`.
+
+The tests use in-memory SQLite and make no network calls. They do not test PostgreSQL, TLS, a
+deployment, a real identity provider, token expiry, or throttling.
